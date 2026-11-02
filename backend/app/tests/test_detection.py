@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import itertools
+import math
+
 import pytest
 
 from app.services.correlation import correlate
@@ -13,6 +16,37 @@ def test_poisson_sf() -> None:
     assert poisson_sf(1, 0.0) == 0.0
     assert poisson_sf(1, 1.0) == pytest.approx(1 - 0.36787944, rel=1e-6)
     assert poisson_sf(10, 1.0) < 1e-6
+
+
+def _naive_poisson_sf(k: int, mu: float) -> float:
+    term = math.exp(-mu)
+    cumulative = term
+    for i in range(1, k):
+        term *= mu / i
+        cumulative += term
+    return 1.0 - cumulative
+
+
+@pytest.mark.parametrize("mu", [0.5, 3.0, 20.0, 80.0])
+@pytest.mark.parametrize("k", [1, 2, 5, 15, 30, 60, 120])
+def test_poisson_sf_matches_direct_sum_for_moderate_rates(k: int, mu: float) -> None:
+    expected = _naive_poisson_sf(k, mu)
+    assert poisson_sf(k, mu) == pytest.approx(expected, rel=1e-9, abs=1e-15)
+
+
+def test_poisson_sf_high_volume_bucket_is_not_saturated() -> None:
+    # Regression: exp(-mu) underflows for mu > ~745, which used to force p = 1.0
+    # and hide every burst on high-throughput services.
+    # Reference values computed with 60-digit decimal arithmetic.
+    assert poisson_sf(1200, 1000.0) == pytest.approx(4.684203855872281e-10, rel=1e-7)
+    assert poisson_sf(1000, 1000.0) == pytest.approx(0.5042052441802155, rel=1e-9)
+    assert poisson_sf(900, 1000.0) > 0.99
+
+
+def test_poisson_sf_is_monotone_in_k() -> None:
+    values = [poisson_sf(k, 5000.0) for k in range(4800, 5300, 25)]
+    assert all(a >= b for a, b in itertools.pairwise(values))
+    assert values[0] > 0.99 and values[-1] < 1e-4
 
 
 def test_quantile_and_trimmed_mean() -> None:
