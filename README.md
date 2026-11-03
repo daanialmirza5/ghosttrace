@@ -2,6 +2,8 @@
 
 > Every failure leaves a trail. Reconstruct it.
 
+**[Live demo](https://ghosttrace-f2xy.onrender.com)**: open **Import events** and load one of the bundled incident datasets. It runs on Render's free tier, so the first request can take about a minute while the server wakes, and data resets when it restarts.
+
 GhostTrace is an explainable software incident reconstruction platform. It correlates application events, visualises service dependencies, replays failures and ranks evidence-backed root-cause hypotheses.
 
 ![Incident hypotheses](docs/screenshots/incident-hypotheses.png)
