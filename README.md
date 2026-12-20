@@ -1,5 +1,7 @@
 # GhostTrace
 
+[![CI](https://github.com/daanialmirza5/ghosttrace/actions/workflows/ci.yml/badge.svg)](https://github.com/daanialmirza5/ghosttrace/actions/workflows/ci.yml)
+
 > Every failure leaves a trail. Reconstruct it.
 
 **[Live demo](https://ghosttrace-f2xy.onrender.com)**: open **Import events** and load one of the bundled incident datasets. It runs on Render's free tier, so the first request can take about a minute while the server wakes, and data resets when it restarts.
